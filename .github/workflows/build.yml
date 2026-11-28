@@ -1,0 +1,31 @@
+name: Build Android APK
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install buildozer cython
+
+      - name: Build with Buildozer
+        run: |
+          buildozer init
+          sed -i 's/^requirements =.*/requirements = python3,kivy/' buildozer.spec
+          sed -i 's/^package.name =.*/package.name = azarmouse/' buildozer.spec
+          sed -i 's/^package.domain =.*/package.domain = org.azar/' buildozer.spec
+          yes | buildozer -v android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AzarMouse-APK
+          path: bin/*.apk
